@@ -149,6 +149,20 @@ test('signature slots: max 6, Sales first, only admins edit them', async () => {
   await swap()
 })
 
+test('set_signature_slots replaces the list in one go, admins only', async () => {
+  const current = await as(U.admin, `select label, role, coalesce(department_id::text, '') as department_id
+    from public.signature_slots where property_id = $1 order by position`, [S.p1])
+  const set = (uid, slots) => as(uid, `select public.set_signature_slots($1, $2)`, [S.p1, JSON.stringify(slots)])
+  await assert.rejects(set(U.sales, current), /only an owner or property admin/)
+  await assert.rejects(set(U.admin, [...current, current[5]]), /between 1 and 6/)
+  await assert.rejects(set(U.admin, [current[5], ...current.slice(1, 5)]), /check/) // GM cannot be first
+  await set(U.admin, [current[0], { label: 'Banquet Manager', role: 'dept_head', department_id: S.fnb }, current[5]])
+  const short = await as(U.sales, `select position, label from public.signature_slots where property_id = $1 order by position`, [S.p1])
+  assert.deepEqual(short.map((s) => `${s.position} ${s.label}`), ['1 Sales', '2 Banquet Manager', '3 General Manager'])
+  await set(U.admin, current) // back to the seeded six for the tests below
+  assert.equal(await count(U.admin, 'public.signature_slots'), 6)
+})
+
 test('sales builds a draft BEO; department roles read it but not the money', async () => {
   ;[{ id: S.customer }] = await as(U.sales, `insert into public.customers (organization_id, property_id, company, contact_name, phone)
     values ($1,$2,'PT Contoh Abadi','Ayu Lestari','0800-0000-0001') returning id`, [S.org, S.p1])
