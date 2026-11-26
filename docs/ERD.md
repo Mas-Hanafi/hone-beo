@@ -22,7 +22,7 @@ erDiagram
   beo_versions ||--o| beo_version_financials : "D. financial summary"
   beo_versions ||--o{ beo_approvals : "E. prepared / dept head / GM"
   beo_versions ||--o{ beo_acknowledgements : "revision read receipts"
-  beos       ||--o{ beo_attachments : "optional pages 2+"
+  beos       ||--o{ beo_attachments : "uploaded files, pages 2+"
   beo_attachments |o--o| beo_attachments : "replaces"
   properties ||--o{ beo_number_counters : "per year"
 ```
@@ -44,7 +44,7 @@ erDiagram
 | | `beo_version_financials` | Section D. Total, down payment, `outstanding` (generated column), free-text breakdown, currency. Own table so RLS can hide it |
 | | `beo_approvals` | Section E. Slots `prepared`, `dept_head`, `gm`, one each per version, with signer name and role snapshot |
 | | `beo_acknowledgements` | Departments that must confirm they read a revision, and who did when |
-| | `beo_attachments` | Category, name, file metadata, storage path, order, visibility, version it was added in. Replace = new row with `replaces_id`; remove = `removed_at` |
+| | `beo_attachments` | An uploaded file (pages 2+); the app never generates attachment content. Category, name, file metadata, storage path, order, visibility, version it was added in. Replace = new row with `replaces_id`; remove = `removed_at` |
 
 ## Write paths
 

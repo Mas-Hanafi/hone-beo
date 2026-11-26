@@ -6,7 +6,7 @@ Status: draft · 2026-11-26 · License: MIT
 
 Open-source Banquet Event Order (BEO) and event operations app for hotels, resorts, venues and caterers. Tagline: **One Event. Every Department. One Control Center.**
 
-Sales records the customer and the event once. Everyone else works from that same record: the coordinator builds the BEO, each department reads its own jobs, Finance sees the money, the GM approves. The printed Main BEO is a single page that looks like the form hotels already use. Rundowns, rooming lists and other detail go in optional attachments after it.
+Sales records the customer and the event once. Everyone else works from that same record: the coordinator builds the BEO, each department reads its own jobs, Finance sees the money, the GM approves. The printed Main BEO is a single page that looks like the form hotels already use. Rundowns, rooming lists and other detail are files the user uploads as optional attachments after it; the app does not create them.
 
 It is a portfolio project. All demo data is synthetic: a fictional resort group with two properties. No names, phone numbers, signatures or prices from real BEOs go into the repo.
 
@@ -24,6 +24,7 @@ It is a portfolio project. All demo data is synthetic: a fictional resort group 
 - Venue and resource conflict detection, automatic task generation, readiness checklists, live event control.
 - Vendor and client portals, notifications by email/WhatsApp.
 - Hosted SaaS billing or a platform admin panel.
+- Designing, generating or editing attachment pages (rundown, rooming list, guest list, menu, layout). Attachments are uploaded files only.
 - Converting XLSX/DOCX attachments to PDF.
 - Drawn or certificate-based digital signatures (approvals are recorded by name and time; the print leaves space for a wet signature).
 
@@ -59,13 +60,13 @@ A user can hold different roles at different properties. Financial figures live 
 | Versioning | A BEO has versions. Only the current draft can be edited. **Issue** freezes the version and gives it its number and issue date; **Revise** copies the latest issued version into a new draft. The version list shows who changed what and when. Older versions stay readable and printable, marked "Superseded" |
 | Revision acknowledgement | When version 2+ is issued, each department whose jobs changed (and any department the issuer ticks) must acknowledge it. The BEO page shows who has and has not acknowledged |
 | Approval | On an issued version: Prepared by (Sales or coordinator), Approved by the head of the property's approving department, Approved by General Manager. Each records user, role and time. A new version needs its own approvals |
-| Attachments | Optional, any number. Upload PDF, image, XLSX, DOCX and other common files (size limit set per install). Category (Rundown, Rooming List, Guest List, Menu Detail, Venue Layout, Technical Request, Transportation, Special Request, Vendor Document, Supporting Document, Other), editable name, manual order, visibility (everyone at the property, or selected departments; financial documents can be limited to Sales/Finance/GM). Linked to the BEO version it was added in. Replacing a file keeps the old one in history |
+| Attachments | Uploaded files only: the app stores them, orders them, controls who sees them and appends them to exports, but never creates or edits their content. Optional, any number. Upload PDF, image, XLSX, DOCX and other common files (size limit set per install). Category (Rundown, Rooming List, Guest List, Menu Detail, Venue Layout, Technical Request, Transportation, Special Request, Vendor Document, Supporting Document, Other), editable name, manual order, visibility (everyone at the property, or selected departments; financial documents can be limited to Sales/Finance/GM). Linked to the BEO version it was added in. Replacing a file keeps the old one in history |
 | Main BEO print | One page. Header: the **property's** logo centred, then "BANQUET EVENT ORDER", BEO No., Date of Issue. Body: sections A–E. Footer: property name, address, phone, email from settings. Browser print to PDF. Draft prints carry a "DRAFT" watermark; superseded versions say so |
 | Export | (1) Main BEO only; (2) Main BEO + selected PDF/image attachments merged into one PDF, in attachment order; (3) download attachments separately in their original format |
-| Demo | Seed script: fictional organisation, 2 properties, members for every role, 3 events (a one-page lunch without attachments, a multi-day corporate event with rundown and rooming list, one revised twice) |
+| Demo | Seed script: fictional organisation, 2 properties, members for every role, 3 events (a one-page lunch without attachments, a multi-day corporate event with two uploaded attachments (synthetic PDF and image), one revised twice) |
 
 ### P1 — Phase 2
-Event rundown as structured data (not only an attachment), department checklists and readiness status, venue and resource booking with conflict detection, automatic department jobs from rules, notification centre, Indonesian/English UI toggle.
+Department checklists and readiness status, venue and resource booking with conflict detection, automatic department jobs from rules, notification centre, Indonesian/English UI toggle.
 
 ### P2 — Phase 3+
 Live event control, vendor and client portals, quotations and payment tracking, HOne Spend integration (purchase requests from an event), public API and webhooks, multi-property group dashboard.
@@ -118,7 +119,7 @@ Always **one A4 portrait page**. Template: [main-beo.html](wireframes/main-beo.h
    property name · address · phone · email        Generated by H'ONE BEO
 ```
 
-**Taken from the reference BEOs** (five paper BEOs of one resort, Nov 2026; structure only, no content copied):
+**Taken from the reference BEOs** (page 1 of five paper BEOs of one resort, Nov 2026; structure only, no content copied). Their pages 2+ are uploaded attachments (rundown, rooming list) and are not designed or generated by the app:
 
 - "Prepared by" sits on its own line above the information block.
 - Information block: customer fields on the left (Guest Contact, Event Company, Address, Phone), event fields on the right (Day / Date of Event, Package, Venue, Set Up, Time of Event, Guarantee Pax). Labels in capitals.
