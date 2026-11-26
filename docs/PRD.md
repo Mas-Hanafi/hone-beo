@@ -83,9 +83,7 @@ Live event control, vendor and client portals, quotations and payment tracking, 
 
 ## 6. Core entities
 
-Details and RLS in [ERD.md](ERD.md) (next step). Draft list:
-
-`organizations`, `properties`, `members` (user × property × role × department), `departments`, `customers`, `events`, `beos`, `beo_versions`, `beo_version_jobs`, `beo_version_financials`, `beo_approvals`, `beo_acknowledgements`, `beo_attachments`, `beo_number_counters`.
+See [ERD.md](ERD.md): 14 tables, 5 RPCs, RLS on every table and on storage, covered by a PGlite test suite.
 
 ## 7. Main BEO layout
 
@@ -142,7 +140,7 @@ Matches the other H One repos (H One FoodBiz).
 
 | # | Deliverable |
 |---|---|
-| M0 | PRD (this), ERD + SQL migrations with RLS + PGlite tests, Main BEO print wireframe |
+| M0 | PRD (this) ✅, ERD + SQL migrations with RLS + PGlite tests ✅, Main BEO print wireframe |
 | M1 | Auth, organisation/property settings (logo, footer, numbering), departments, members and roles, customers |
 | M2 | Events, BEO builder (sections A–E), draft print with watermark, one-page fit check |
 | M3 | Issue/revise versioning, BEO numbering, approvals, revision acknowledgements, version history |

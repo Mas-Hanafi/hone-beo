@@ -1,0 +1,17 @@
+{
+  "name": "hone-beo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "HOne BEO: open-source Banquet Event Order and event operations for hospitality",
+  "scripts": {
+    "test": "node --test supabase/tests/schema.test.mjs",
+    "test:db": "node --test supabase/tests/schema.test.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.16"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}
