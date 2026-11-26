@@ -68,15 +68,16 @@
   .money tr.sum + tr.sum td { border-top-color: var(--soft); }
   .money .note { font-size: 7.5pt; padding-top: 1mm; }
 
-  /* signatures: one grid with fixed rows, so every name line sits at the same height */
-  .signs { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: auto 18mm auto auto;
+  /* signatures: the property's slots (up to 6) in one grid with fixed rows, so every name line
+     sits at the same height. The app sets the column count to the number of slots. */
+  .signs { display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: auto 17mm auto auto;
     border: 1px solid var(--line); border-top: 0; text-align: center; }
-  .signs > span { padding: 0 3mm; border-right: 1px solid var(--line); }
-  .signs > span:nth-child(3n) { border-right: 0; }
-  .signs .lbl { font-weight: 700; font-size: 8pt; padding-top: 1.2mm; }
+  .signs > span { padding: 0 1.5mm; border-right: 1px solid var(--line); }
+  .signs > span:nth-child(6n) { border-right: 0; }
+  .signs .lbl { font-weight: 700; font-size: 7.5pt; padding-top: 1.2mm; }
   .signs .name { padding-top: .8mm;
-    background: linear-gradient(var(--ink), var(--ink)) top center / calc(100% - 6mm) 1px no-repeat; }
-  .signs .role { font-size: 8pt; padding-bottom: 1.5mm; }
+    background: linear-gradient(var(--ink), var(--ink)) top center / calc(100% - 3mm) 1px no-repeat; }
+  .signs .role { font-size: 7.5pt; line-height: 1.2; padding-bottom: 1.5mm; }
 
   footer { margin-top: 3mm; padding-top: 2mm; border-top: 1.5px solid var(--ink);
     display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 4mm; font-size: 8pt; }
@@ -161,10 +162,10 @@
     </section>
 
     <div class="signs">
-      <span class="lbl">Prepared by</span><span class="lbl">Approved by</span><span class="lbl">Approved by</span>
-      <span></span><span></span><span></span>
-      <span class="name ph">Nama</span><span class="name ph">Nama</span><span class="name ph">Nama</span>
-      <span class="role">Sales</span><span class="role">Department Head</span><span class="role">General Manager</span>
+      <span class="lbl">Prepared by</span><span class="lbl">Approved by</span><span class="lbl">Approved by</span><span class="lbl">Approved by</span><span class="lbl">Approved by</span><span class="lbl">Approved by</span>
+      <span></span><span></span><span></span><span></span><span></span><span></span>
+      <span class="name ph">Nama</span><span class="name ph">Nama</span><span class="name ph">Nama</span><span class="name ph">Nama</span><span class="name ph">Nama</span><span class="name ph">Nama</span>
+      <span class="role">Sales</span><span class="role">F&amp;B Manager</span><span class="role">Head Chef</span><span class="role">Accounting</span><span class="role">Operational Manager</span><span class="role">General Manager</span>
     </div>
 
     <footer>

@@ -36,12 +36,12 @@ Access = **role** (what you can do) + **property scope** (where) + **department*
 |---|---|---|
 | Org owner | Whole organisation | Everything, including creating properties and members |
 | Property admin | One property | Property settings (logo, footer, paper size, BEO numbering), departments, members |
-| Sales | One property | Customers, events, create and edit BEO drafts, issue BEOs, sign "Prepared by" |
+| Sales | One property | Customers, events, create and edit BEO drafts, issue BEOs (the issuer signs slot 1, "Prepared by") |
 | Event coordinator | One property | Same as Sales; the day-to-day BEO owner |
-| Finance | One property | Read all BEOs, edit the financial summary on drafts |
-| Department head | One property + one department | Read BEOs (without financials), acknowledge revisions for the department. The head of the property's approving department (default Banquet / F&B) signs "Approved by Department Head" |
+| Finance | One property | Read all BEOs, edit the FA line items and down payment on drafts |
+| Department head | One property + one department | Read BEOs (without financials), acknowledge revisions for the department, sign any signature slot set to their department (e.g. F&B Manager) |
 | Department staff | One property + one department | Read BEOs (without financials) and the department's attachments |
-| General Manager | One property | Read everything, sign "Approved by General Manager" |
+| General Manager | One property | Read everything, sign the General Manager slot |
 
 A user can hold different roles at different properties. Financial figures live in their own table so Row-Level Security can hide them; the UI hiding them is not the guard.
 
@@ -52,16 +52,16 @@ A user can hold different roles at different properties. Financial figures live 
 | Area | Requirement |
 |---|---|
 | Auth | Email login (Supabase Auth). The first sign-up creates an organisation and its first property and becomes the org owner. The owner adds members by email and assigns role, property and department |
-| Organisation & property | One organisation, one or more properties. Per property: name, logo, address, phone, email, optional website and legal line (printed in the footer), BEO number prefix, approving department, currency code (`IDR` in Phase 1) |
+| Organisation & property | One organisation, one or more properties. Per property: name, logo, address, phone, email, optional website and legal line (printed in the footer), BEO number prefix, signature slots (ordered list of up to 6, each a printed title plus the role and department allowed to sign it), currency code (`IDR` in Phase 1) |
 | Departments | Configurable per property: name, short code (e.g. F&B, ME, IT, FA, SEC & HR, HK), print order, active flag. Seeded with the reference set, editable afterwards |
 | Customers | Company, guest contact (PIC), address, phone, email, notes |
 | Events | Customer, name, start and end date, status (tentative, confirmed, cancelled, completed). One event can have several BEOs (for example a gala dinner and a day trip) |
-| BEO builder | Prepared By; event & customer (Guest Contact, Event Company, Address, Phone); event details (Day / Date of Event, Package, Venue, Set Up, Time of Event, Guaranteed Pax); Department Jobs (one instruction block per department, empty departments are left off the print); the financial summary (Total, Down Payment, Outstanding computed) printed in the FA row; signatures. Layout in §7 |
+| BEO builder | Prepared By; event & customer (Guest Contact, Event Company, Address, Phone); event details (Day / Date of Event, Package, Venue, Set Up, Time of Event, Guaranteed Pax); Department Jobs (one instruction block per department, empty departments are left off the print); the FA row: line items (description, qty, unit price; amount computed), Total computed from the lines, Down Payment, Outstanding computed, optional payment note; signatures. Layout in §7 |
 | Versioning | A BEO has versions. Only the current draft can be edited. **Issue** freezes the version and gives it its number and issue date; **Revise** copies the latest issued version into a new draft. The version list shows who changed what and when. Older versions stay readable and printable, marked "Superseded" |
 | Revision acknowledgement | When version 2+ is issued, each department whose jobs changed (and any department the issuer ticks) must acknowledge it. The BEO page shows who has and has not acknowledged |
-| Approval | On an issued version: Prepared by (Sales or coordinator), Approved by the head of the property's approving department, Approved by General Manager. Each records user, role and time. A new version needs its own approvals |
+| Signatures | Issuing copies the property's signature slots onto the version and signs slot 1 with the issuer. Each other slot is signed in the app by a member holding that slot's role and department; each records who and when. A new version needs its own signatures; changing the slots later never alters an issued version |
 | Attachments | Uploaded files only: the app stores them, orders them, controls who sees them and appends them to exports, but never creates or edits their content. Optional, any number. Upload PDF, image, XLSX, DOCX and other common files (size limit set per install). Category (Rundown, Rooming List, Guest List, Menu Detail, Venue Layout, Technical Request, Transportation, Special Request, Vendor Document, Supporting Document, Other), editable name, manual order, visibility (everyone at the property, or selected departments; financial documents can be limited to Sales/Finance/GM). Linked to the BEO version it was added in. Replacing a file keeps the old one in history |
-| Main BEO print | One page. Header: the **property's** logo centred, then "BANQUET EVENT ORDER", BEO No., Date of Issue. Body: sections A–E. Footer: property name, address, phone, email from settings. Browser print to PDF. Draft prints carry a "DRAFT" watermark; superseded versions say so |
+| Main BEO print | One page. Header: the **property's** logo centred, then "BANQUET EVENT ORDER", BEO No., Date of Issue. Body: Prepared by line, information block, Department Jobs (incl. the FA row), signature row (§7). Footer: property name, address, phone, email from settings. Browser print to PDF. Draft prints carry a "DRAFT" watermark; superseded versions say so |
 | Export | (1) Main BEO only; (2) Main BEO + selected PDF/image attachments merged into one PDF, in attachment order; (3) download attachments separately in their original format |
 | Demo | Seed script: fictional organisation, 2 properties, members for every role, 3 events (a one-page lunch without attachments, a multi-day corporate event with two uploaded attachments (synthetic PDF and image), one revised twice) |
 
@@ -73,8 +73,8 @@ Live event control, vendor and client portals, quotations and payment tracking, 
 
 ## 5. Data rules (non-negotiable)
 
-1. **Money is `numeric(14,2)`**, never float. Outstanding = Total − Down Payment, computed by the database.
-2. **Issued BEO versions are append-only.** A trigger rejects updates and deletes on an issued version and its jobs, financials and approvals. Changes go into a new version.
+1. **Money is `numeric(14,2)`**, never float. Line amounts and the total are computed by the database from qty and unit price; a total sent by the client is ignored. Outstanding = Total − Down Payment, computed by the database.
+2. **Issued BEO versions are append-only.** A trigger rejects updates and deletes on an issued version and its jobs, financials, line items and signatures. Changes go into a new version.
 3. **BEO numbers** are gap-free per property per year (`DPR-2026-0001`), assigned by the database when the first version is issued. Revisions keep the number and add the version (`… Rev. 2`).
 4. **Row-Level Security on every table**, keyed by property membership, role and department. Storage objects for logos and attachments are covered by the same rules.
 5. **Every row carries `organization_id` and `property_id`** (where it applies) so RLS stays a simple membership lookup.
@@ -84,7 +84,7 @@ Live event control, vendor and client portals, quotations and payment tracking, 
 
 ## 6. Core entities
 
-See [ERD.md](ERD.md): 14 tables, 5 RPCs, RLS on every table and on storage, covered by a PGlite test suite.
+See [ERD.md](ERD.md): 16 tables, 5 RPCs, RLS on every table and on storage, covered by a PGlite test suite.
 
 ## 7. Main BEO layout
 
@@ -112,9 +112,11 @@ Always **one A4 portrait page**. Template: [main-beo.html](wireframes/main-beo.h
  │ SECURITY & HR   │ …                                                 │
  │ HOUSEKEEPING    │ …                                                 │
  ├──────────────────────┬──────────────────────┬───────────────────────┤
- │ Prepared by          │ Approved by          │ Approved by           │
- │ ____________         │ ____________         │ ____________          │
- │ name / Sales         │ name / Dept. Head    │ name / General Manager│
+ │ Prepared by │ Approved by │ Approved by │ Approved by │ Approved by │ Approved by │
+ │ _________   │ _________   │ _________   │ _________   │ _________   │ _________   │
+ │ name        │ name        │ name        │ name        │ name        │ name        │
+ │ Sales       │ F&B Manager │ Head Chef   │ Accounting  │ Operational │ General     │
+ │             │             │             │             │ Manager     │ Manager     │
  └──────────────────────┴──────────────────────┴───────────────────────┘
    property name · address · phone · email        Generated by H'ONE BEO
 ```
@@ -135,10 +137,7 @@ Always **one A4 portrait page**. Template: [main-beo.html](wireframes/main-beo.h
 - Payment proofs pasted onto the page in the references become a "Supporting Document" attachment.
 - Footer with the property's name, address, phone and email from settings, plus a small "Generated by H'ONE BEO" lockup bottom right (black, wordmark 20 mm wide, the minimum print size in hone-brand/BRAND.md).
 
-**Open, from the references:**
-
-- The references have 4–6 signers (sales, F&B manager, head chef, accounting, operational manager, GM). Phase 1 has three fixed slots (decision in §11). Making signers a per-property list would change `approval_slot` into a table.
-- FA line items are structured in the references; the schema stores them as free text (`breakdown`). A `beo_version_financial_lines` table would let the app compute the total.
+**Resolved from the references** (decisions in §11): signers are a per-property list of up to 6 slots, seeded with the references' set (Sales, F&B Manager, Head Chef, Accounting, Operational Manager, General Manager); FA line items are structured and summed by the database.
 
 If department jobs are too long for one page, the builder warns before issue and suggests moving detail to an attachment; it never spills onto page 2. A department role printing a BEO sees the FA row without amounts (RLS hides the financials).
 
@@ -160,7 +159,9 @@ Matches the other H One repos (H One FoodBiz).
 - [ ] Main BEO with all six reference departments filled prints on exactly one A4 portrait page, nothing clipped, property logo centred, footer from settings, H'ONE BEO lockup in the footer.
 - [ ] Department staff querying `beo_version_financials` through the Supabase API with their own session get 0 rows; Finance and GM get the rows.
 - [ ] A user at Property A gets 0 rows from every table and 0 storage objects for Property B.
-- [ ] Updating or deleting an issued version, its jobs, financials or approvals is refused by the database, even for the org owner.
+- [ ] Updating or deleting an issued version, its jobs, financials, line items or signatures is refused by the database, even for the org owner.
+- [ ] Changing a line item moves Total and Outstanding; a client-sent total is ignored.
+- [ ] Only a member holding a slot's role and department can sign it, once, on the latest issued version only.
 - [ ] Revise → change F&B jobs → issue: F&B (and only the departments whose jobs changed, plus any ticked) are asked to acknowledge; the BEO shows the pending list until they do.
 - [ ] Two BEOs issued at the same moment at the same property get consecutive numbers, no duplicates, no gaps.
 - [ ] Replacing an attachment keeps the old file downloadable from history; an attachment limited to Finance is invisible to Kitchen staff, including the storage URL.
@@ -173,8 +174,8 @@ Matches the other H One repos (H One FoodBiz).
 |---|---|
 | M0 | PRD (this) ✅, ERD + SQL migrations with RLS + PGlite tests ✅, [Main BEO print template](wireframes/main-beo.html) ✅ (A4 portrait, structure from the reference BEOs) |
 | M1 | Auth, organisation/property settings (logo, footer, numbering), departments, members and roles, customers |
-| M2 | Events, BEO builder (sections A–E), draft print with watermark, one-page fit check |
-| M3 | Issue/revise versioning, BEO numbering, approvals, revision acknowledgements, version history |
+| M2 | Events, BEO builder (all fields in §7), draft print with watermark, one-page fit check |
+| M3 | Issue/revise versioning, BEO numbering, signatures, revision acknowledgements, version history |
 | M4 | Attachments (storage, categories, order, visibility, replace history), exports incl. merged PDF, demo seed, README with screenshots, deploy button |
 
 ## 11. Decisions (2026-11-26)
@@ -182,6 +183,7 @@ Matches the other H One repos (H One FoodBiz).
 | Question | Decision |
 |---|---|
 | BEO number | `<PREFIX>-YYYY-NNNN`, prefix set per property (e.g. `DPR`), sequence per property per year, assigned when a BEO is first issued, never at draft, so there are no gaps. The number is built in one database function so a configurable pattern can replace it later if a property's existing format differs |
-| Who signs | Each property designates one approving department (setting, default Banquet / F&B). The Main BEO has three fixed signature slots: Prepared by (Sales or coordinator), Approved by the head of that department, Approved by General Manager. Other departments take part through revision acknowledgements, not signatures |
+| Who signs | A configurable, ordered list of up to 6 signature slots per property (more would not fit the one-page BEO). Each slot has a printed title and the role, plus department where it applies, of who may sign it. Slot 1 is always Sales ("Prepared by"), signed by whoever issues. Default set from the reference BEOs: Sales, F&B Manager, Head Chef, Accounting, Operational Manager, General Manager. Replaces the earlier three fixed slots |
+| FA breakdown | Structured line items (description, qty, unit price). Line amounts, Total and Outstanding are computed in the database, never trusted from the client (as in H One FoodBiz). Free-text payment note. Same access rule as the other financials: Finance, GM, Sales, coordinators and admins only; department roles get 0 rows |
 | Print labels | English only. Department job text and other free text stay in whatever language the user types |
 | Currency | IDR only in Phase 1, but each property stores a currency code (default `IDR`) so multi-currency needs no migration later |
