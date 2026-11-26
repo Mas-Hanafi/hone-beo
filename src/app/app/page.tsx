@@ -59,7 +59,7 @@ export default async function Dashboard({ searchParams }: PageProps<"/app">) {
       adminOnly: true,
     },
     {
-      done: (members.count ?? 0) > 1,
+      done: (members.count ?? 0) > 0, // owners are organisation-wide and not counted here
       title: "Anggota tim",
       detail: `${members.count ?? 0} anggota di properti ini.`,
       href: "/app/anggota",
