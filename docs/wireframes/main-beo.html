@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Main BEO Wireframe</title>
+<style>
+  /* Print wireframe for the one-page Main BEO. Static HTML + CSS, no script.
+     Sheet 1: A4 landscape (default), issued Rev. 2. Sheet 2: same BEO in A4 portrait, as a draft.
+     Print (Ctrl+P) gives exactly one page per sheet; each sheet uses its own named @page. */
+  @page landscape { size: A4 landscape; margin: 0; }
+  @page portrait  { size: A4 portrait;  margin: 0; }
+
+  :root {
+    --bg: #ecece8; --paper: #fff; --ink: #111; --mute: #555; --line: #9a9a94; --soft: #d8d8d2; --fill: #f3f3f0;
+    --note-bg: #fff6dc; --note-ink: #6b4d00;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 14px/1.45 ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif; }
+  main { max-width: 1200px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  .lede { color: var(--mute); max-width: 75ch; margin: 0 0 8px; }
+  .provisional { background: var(--note-bg); color: var(--note-ink); border: 1px solid #e0c56e;
+    border-radius: 8px; padding: 10px 14px; max-width: 75ch; margin: 12px 0 28px; }
+  .caption { font-size: 13px; color: var(--mute); margin: 28px 0 8px; }
+  .scroll { overflow-x: auto; padding-bottom: 8px; }
+
+  /* ── sheet ── */
+  .sheet { background: var(--paper); box-shadow: 0 1px 4px rgb(0 0 0 / .18); position: relative;
+    display: flex; flex-direction: column; overflow: hidden;
+    font: 9.5pt/1.35 Arial, "Helvetica Neue", Helvetica, sans-serif; color: var(--ink); }
+  .landscape { width: 297mm; height: 210mm; padding: 10mm 12mm 8mm; page: landscape; }
+  .portrait  { width: 210mm; height: 297mm; padding: 12mm 12mm 10mm; page: portrait; font-size: 9pt; }
+
+  header { text-align: center; }
+  .logo { height: 17mm; display: block; margin: 0 auto 2mm; }
+  .doc-title { font-size: 15pt; font-weight: 700; letter-spacing: .14em; margin: 0; }
+  .doc-id { display: flex; justify-content: center; gap: 10mm; margin: 1.5mm 0 3mm; font-size: 9.5pt; }
+  .doc-id b { font-weight: 700; }
+  .status { font-size: 7.5pt; border: 1px solid var(--ink); padding: 0 1.5mm; letter-spacing: .06em; }
+
+  .body { flex: 1; display: grid; gap: 3mm; align-content: start; min-height: 0; }
+  .landscape .body { grid-template-columns: 1fr 1fr; grid-template-areas: "a b" "c c" "d e"; }
+  .portrait .body  { grid-template-columns: 1fr 1fr; grid-template-areas: "a a" "b b" "c c" "d e"; }
+  .sec-a { grid-area: a; } .sec-b { grid-area: b; } .sec-c { grid-area: c; }
+  .sec-d { grid-area: d; } .sec-e { grid-area: e; }
+
+  section { border: 1px solid var(--line); }
+  section > h2 { margin: 0; padding: 1mm 2mm; font-size: 8.5pt; letter-spacing: .06em; background: var(--fill);
+    border-bottom: 1px solid var(--line); }
+  table { width: 100%; border-collapse: collapse; }
+  .kv th { width: 32mm; text-align: left; font-weight: 400; color: var(--mute); vertical-align: top; }
+  .kv th, .kv td { padding: .8mm 2mm; border-bottom: 1px solid var(--soft); }
+  .kv tr:last-child th, .kv tr:last-child td { border-bottom: 0; }
+  .kv td::before { content: ": "; color: var(--mute); }
+
+  .jobs { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .portrait .jobs { grid-template-columns: repeat(2, 1fr); }
+  .job { display: grid; grid-template-columns: 16mm 1fr; border-right: 1px solid var(--soft); border-bottom: 1px solid var(--soft); }
+  .job dt { font-weight: 700; padding: 1mm 2mm; background: var(--fill); border-right: 1px solid var(--soft); }
+  .job dd { margin: 0; padding: 1mm 2mm; white-space: pre-line; }
+  .job ul { margin: 0; padding-left: 3.5mm; }
+
+  .money th { text-align: left; font-weight: 400; color: var(--mute); padding: .8mm 2mm; }
+  .money td { text-align: right; padding: .8mm 2mm; font-variant-numeric: tabular-nums; }
+  .money tr.total td, .money tr.total th { font-weight: 700; color: var(--ink); border-top: 1px solid var(--line); }
+  .breakdown { margin: 0; padding: 1mm 2mm 1.5mm; font-size: 8pt; color: var(--mute); border-top: 1px solid var(--soft); }
+
+  .signs { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
+  .sign { padding: 1.5mm 2mm 2mm; border-right: 1px solid var(--soft); display: flex; flex-direction: column; }
+  .sign:last-child { border-right: 0; }
+  .sign .lbl { font-size: 8pt; color: var(--mute); }
+  .sign .space { flex: 1; min-height: 14mm; }
+  .sign .name { border-top: 1px solid var(--ink); padding-top: .8mm; font-weight: 700; }
+  .sign .meta { font-size: 7.5pt; color: var(--mute); }
+
+  footer { margin-top: 3mm; padding-top: 2mm; border-top: 1.5px solid var(--ink); text-align: center; font-size: 8.5pt; }
+  footer b { display: block; font-size: 9.5pt; letter-spacing: .04em; }
+
+  .watermark { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
+    font-size: 110pt; font-weight: 700; color: rgb(0 0 0 / .06); transform: rotate(-30deg); letter-spacing: .1em; }
+
+  @media print {
+    body { background: none; }
+    main { max-width: none; padding: 0; }
+    main > :not(.scroll) { display: none; }
+    .scroll { overflow: visible; padding: 0; }
+    .sheet { box-shadow: none; break-after: page; }
+    .sheet:last-of-type { break-after: auto; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Main BEO — print wireframe</h1>
+  <p class="lede">The page a property prints and signs. Always one A4 page: landscape by default, portrait as a property setting. Header logo and footer come from the property's settings; everything else comes from the issued BEO version. Rundowns, rooming lists and other detail go in attachments after this page.</p>
+  <p class="provisional"><b>Provisional.</b> Field order, labels and column split follow PRD §7 and are not yet checked against the reference BEOs. They will be adjusted once the reference PDFs are available. All names, numbers and amounts are fictional.</p>
+
+  <p class="caption">Sheet 1 — A4 landscape, issued version (Rev. 2), all three signatures recorded.</p>
+  <div class="scroll">
+  <article class="sheet landscape">
+    <header>
+      <!-- Property logo (placeholder). Real app: properties.logo_path, centred, height set per property. -->
+      <svg class="logo" viewBox="0 0 260 64" role="img" aria-label="Taman Karang Resort logo">
+        <circle cx="32" cy="32" r="26" fill="none" stroke="#111" stroke-width="3"/>
+        <path d="M14 40c8-10 14-10 18-4s10 6 18-4" fill="none" stroke="#111" stroke-width="3"/>
+        <path d="M24 26l8-10 8 10" fill="none" stroke="#111" stroke-width="3"/>
+        <text x="68" y="30" font-family="Georgia, serif" font-size="20" font-weight="700" letter-spacing="2" textLength="186" lengthAdjust="spacingAndGlyphs">TAMAN KARANG</text>
+        <text x="69" y="50" font-family="Arial, sans-serif" font-size="11" letter-spacing="6">RESORT</text>
+      </svg>
+      <p class="doc-title">BANQUET EVENT ORDER</p>
+      <p class="doc-id"><span>BEO No. <b>TKR-2026-0012</b> Rev. 2</span><span>Date of Issue <b>25/11/2026</b></span></p>
+    </header>
+
+    <div class="body">
+      <section class="sec-a">
+        <h2>A. EVENT &amp; CUSTOMER</h2>
+        <table class="kv">
+          <tr><th>Prepared By</th><td>Sales Satu</td></tr>
+          <tr><th>Guest Contact</th><td>Ayu Lestari</td></tr>
+          <tr><th>Event Company</th><td>PT Contoh Abadi</td></tr>
+          <tr><th>Address</th><td>Jl. Contoh Raya No. 10, Kota Contoh</td></tr>
+          <tr><th>Phone</th><td>0800-0000-0001</td></tr>
+        </table>
+      </section>
+
+      <section class="sec-b">
+        <h2>B. EVENT DETAILS</h2>
+        <table class="kv">
+          <tr><th>Day / Date</th><td>Wednesday – Friday, 9 – 11 December 2026</td></tr>
+          <tr><th>Package</th><td>Full Board Meeting Package</td></tr>
+          <tr><th>Venue</th><td>Ruang Anggrek (meeting), Pantai Timur (dinner)</td></tr>
+          <tr><th>Set Up</th><td>Classroom (meeting), Round Table (dinner)</td></tr>
+          <tr><th>Time</th><td>08.00 – 17.00, dinner 19.00 – 22.00</td></tr>
+          <tr><th>Guaranteed Pax</th><td>55 pax</td></tr>
+        </table>
+      </section>
+
+      <section class="sec-c">
+        <h2>C. DEPARTMENT JOBS</h2>
+        <dl class="jobs">
+          <div class="job"><dt>F&amp;B</dt><dd><ul><li>Coffee break 10.00 &amp; 15.00, 55 pax</li><li>Lunch buffet 12.00 at Restoran Bayu</li><li>BBQ dinner day 2, 19.00 at Pantai Timur</li><li>Mineral water on every table</li></ul></dd></div>
+          <div class="job"><dt>ME</dt><dd><ul><li>AC on at 07.00 in Ruang Anggrek</li><li>Genset standby for beach dinner</li><li>Extra lighting at Pantai Timur</li></ul></dd></div>
+          <div class="job"><dt>IT</dt><dd><ul><li>Projector + screen, 2 wireless mics</li><li>Dedicated Wi-Fi, 60 users</li><li>Sound system for dinner</li></ul></dd></div>
+          <div class="job"><dt>FA</dt><dd><ul><li>Balance due before check-out</li><li>Extras charged to master bill</li></ul></dd></div>
+          <div class="job"><dt>SEC &amp; HR</dt><dd><ul><li>Parking for 2 buses</li><li>2 guards at beach dinner</li><li>Name tags for event crew</li></ul></dd></div>
+          <div class="job"><dt>HK</dt><dd><ul><li>Room ready 07.00 daily</li><li>Clean venue after each session</li><li>Rooming list: attachment 2</li></ul></dd></div>
+        </dl>
+      </section>
+
+      <section class="sec-d">
+        <h2>D. FINANCIAL SUMMARY</h2>
+        <table class="money">
+          <tr class="total"><th>Total</th><td>Rp 82.500.000</td></tr>
+          <tr><th>Down Payment</th><td>Rp 40.000.000</td></tr>
+          <tr class="total"><th>Outstanding</th><td>Rp 42.500.000</td></tr>
+        </table>
+        <p class="breakdown">55 pax × Rp 1.350.000 × 1 package (Rp 74.250.000) · BBQ dinner Rp 8.250.000</p>
+      </section>
+
+      <section class="sec-e">
+        <h2>E. APPROVAL &amp; SIGNATURE</h2>
+        <div class="signs">
+          <div class="sign"><span class="lbl">Prepared by</span><span class="space"></span><span class="name">Sales Satu</span><span class="meta">Sales · 25/11/2026 09.12</span></div>
+          <div class="sign"><span class="lbl">Approved by</span><span class="space"></span><span class="name">Kepala F&amp;B</span><span class="meta">Department Head · 25/11/2026 10.40</span></div>
+          <div class="sign"><span class="lbl">Approved by</span><span class="space"></span><span class="name">GM TKR</span><span class="meta">General Manager · 25/11/2026 13.05</span></div>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      <b>TAMAN KARANG RESORT</b>
+      Jl. Pantai Karang No. 1, Desa Contoh, Kabupaten Contoh 00000 · Phone 0800-0000-0000 · Email reservation@tamankarang.test
+    </footer>
+  </article>
+  </div>
+
+  <p class="caption">Sheet 2 — the same content in A4 portrait, printed from a draft (watermark, no signatures yet). Sections A and B stack; jobs use two columns.</p>
+  <div class="scroll">
+  <article class="sheet portrait">
+    <div class="watermark" aria-hidden="true">DRAFT</div>
+    <header>
+      <svg class="logo" viewBox="0 0 260 64" role="img" aria-label="Taman Karang Resort logo">
+        <circle cx="32" cy="32" r="26" fill="none" stroke="#111" stroke-width="3"/>
+        <path d="M14 40c8-10 14-10 18-4s10 6 18-4" fill="none" stroke="#111" stroke-width="3"/>
+        <path d="M24 26l8-10 8 10" fill="none" stroke="#111" stroke-width="3"/>
+        <text x="68" y="30" font-family="Georgia, serif" font-size="20" font-weight="700" letter-spacing="2" textLength="186" lengthAdjust="spacingAndGlyphs">TAMAN KARANG</text>
+        <text x="69" y="50" font-family="Arial, sans-serif" font-size="11" letter-spacing="6">RESORT</text>
+      </svg>
+      <p class="doc-title">BANQUET EVENT ORDER</p>
+      <p class="doc-id"><span>BEO No. <b>TKR-2026-0012</b> Rev. 3</span><span>Date of Issue <b>—</b></span><span class="status">DRAFT</span></p>
+    </header>
+
+    <div class="body">
+      <section class="sec-a">
+        <h2>A. EVENT &amp; CUSTOMER</h2>
+        <table class="kv">
+          <tr><th>Prepared By</th><td>Sales Satu</td></tr>
+          <tr><th>Guest Contact</th><td>Ayu Lestari</td></tr>
+          <tr><th>Event Company</th><td>PT Contoh Abadi</td></tr>
+          <tr><th>Address</th><td>Jl. Contoh Raya No. 10, Kota Contoh</td></tr>
+          <tr><th>Phone</th><td>0800-0000-0001</td></tr>
+        </table>
+      </section>
+
+      <section class="sec-b">
+        <h2>B. EVENT DETAILS</h2>
+        <table class="kv">
+          <tr><th>Day / Date</th><td>Wednesday – Friday, 9 – 11 December 2026</td></tr>
+          <tr><th>Package</th><td>Full Board Meeting Package</td></tr>
+          <tr><th>Venue</th><td>Ruang Anggrek (meeting), Pantai Timur (dinner)</td></tr>
+          <tr><th>Set Up</th><td>Classroom (meeting), Round Table (dinner)</td></tr>
+          <tr><th>Time</th><td>08.00 – 17.00, dinner 19.00 – 22.00</td></tr>
+          <tr><th>Guaranteed Pax</th><td>60 pax</td></tr>
+        </table>
+      </section>
+
+      <section class="sec-c">
+        <h2>C. DEPARTMENT JOBS</h2>
+        <dl class="jobs">
+          <div class="job"><dt>F&amp;B</dt><dd><ul><li>Coffee break 10.00 &amp; 15.00, 60 pax</li><li>Lunch buffet 12.00 at Restoran Bayu</li><li>BBQ dinner day 2, 19.00 at Pantai Timur</li><li>Mineral water on every table</li></ul></dd></div>
+          <div class="job"><dt>ME</dt><dd><ul><li>AC on at 07.00 in Ruang Anggrek</li><li>Genset standby for beach dinner</li><li>Extra lighting at Pantai Timur</li></ul></dd></div>
+          <div class="job"><dt>IT</dt><dd><ul><li>Projector + screen, 2 wireless mics</li><li>Dedicated Wi-Fi, 65 users</li><li>Sound system for dinner</li></ul></dd></div>
+          <div class="job"><dt>FA</dt><dd><ul><li>Balance due before check-out</li><li>Extras charged to master bill</li></ul></dd></div>
+          <div class="job"><dt>SEC &amp; HR</dt><dd><ul><li>Parking for 2 buses</li><li>2 guards at beach dinner</li><li>Name tags for event crew</li></ul></dd></div>
+          <div class="job"><dt>HK</dt><dd><ul><li>Room ready 07.00 daily</li><li>Clean venue after each session</li><li>Rooming list: attachment 2</li></ul></dd></div>
+        </dl>
+      </section>
+
+      <section class="sec-d">
+        <h2>D. FINANCIAL SUMMARY</h2>
+        <table class="money">
+          <tr class="total"><th>Total</th><td>Rp 90.000.000</td></tr>
+          <tr><th>Down Payment</th><td>Rp 40.000.000</td></tr>
+          <tr class="total"><th>Outstanding</th><td>Rp 50.000.000</td></tr>
+        </table>
+        <p class="breakdown">60 pax × Rp 1.350.000 × 1 package (Rp 81.000.000) · BBQ dinner Rp 9.000.000</p>
+      </section>
+
+      <section class="sec-e">
+        <h2>E. APPROVAL &amp; SIGNATURE</h2>
+        <div class="signs">
+          <div class="sign"><span class="lbl">Prepared by</span><span class="space"></span><span class="name">&nbsp;</span><span class="meta">Sales</span></div>
+          <div class="sign"><span class="lbl">Approved by</span><span class="space"></span><span class="name">&nbsp;</span><span class="meta">Department Head</span></div>
+          <div class="sign"><span class="lbl">Approved by</span><span class="space"></span><span class="name">&nbsp;</span><span class="meta">General Manager</span></div>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      <b>TAMAN KARANG RESORT</b>
+      Jl. Pantai Karang No. 1, Desa Contoh, Kabupaten Contoh 00000 · Phone 0800-0000-0000 · Email reservation@tamankarang.test
+    </footer>
+  </article>
+  </div>
+</main>
+</body>
+</html>

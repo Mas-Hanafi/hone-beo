@@ -109,7 +109,7 @@ See [ERD.md](ERD.md): 14 tables, 5 RPCs, RLS on every table and on storage, cove
      Property name · address · phone · email
 ```
 
-The exact column split is settled in the wireframe step against the reference BEOs. If department jobs are too long for one page, the builder warns before issue and suggests moving detail to an attachment; it never spills onto page 2.
+Wireframe: [main-beo.html](wireframes/main-beo.html) ([PDF](wireframes/main-beo.pdf)). Field order and column split are provisional until checked against the reference BEOs. If department jobs are too long for one page, the builder warns before issue and suggests moving detail to an attachment; it never spills onto page 2.
 
 ## 8. Stack
 
@@ -140,7 +140,7 @@ Matches the other H One repos (H One FoodBiz).
 
 | # | Deliverable |
 |---|---|
-| M0 | PRD (this) ✅, ERD + SQL migrations with RLS + PGlite tests ✅, Main BEO print wireframe |
+| M0 | PRD (this) ✅, ERD + SQL migrations with RLS + PGlite tests ✅, [Main BEO print wireframe](wireframes/main-beo.html) ✅ (field order provisional until checked against reference BEOs) |
 | M1 | Auth, organisation/property settings (logo, footer, numbering), departments, members and roles, customers |
 | M2 | Events, BEO builder (sections A–E), draft print with watermark, one-page fit check |
 | M3 | Issue/revise versioning, BEO numbering, approvals, revision acknowledgements, version history |
