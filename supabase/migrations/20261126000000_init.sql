@@ -14,7 +14,6 @@ create type public.member_role as enum (
 );
 create type public.event_status       as enum ('tentative', 'confirmed', 'cancelled', 'completed');
 create type public.version_status     as enum ('draft', 'issued');
-create type public.paper_orientation  as enum ('landscape', 'portrait');
 create type public.approval_slot      as enum ('prepared', 'dept_head', 'gm');
 create type public.attachment_category as enum (
   'rundown', 'rooming_list', 'guest_list', 'menu_detail', 'venue_layout', 'technical_request',
@@ -44,7 +43,6 @@ create table public.properties (
   website                 text,
   legal_line              text,
   timezone                text not null default 'Asia/Jakarta',
-  paper_orientation       public.paper_orientation not null default 'landscape',
   currency_code           text not null default 'IDR' check (currency_code ~ '^[A-Z]{3}$'),
   approving_department_id uuid, -- FK added after departments; head of this department signs
   created_at              timestamptz not null default now(),
@@ -321,15 +319,16 @@ $$;
 
 -- ───────────────────────── triggers ─────────────────────────
 -- Every new property gets the reference departments; F&B signs as approving department.
+-- The name is what the Main BEO prints in the Department Jobs column, so it follows the reference forms.
 create function public.seed_property_departments() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare v_fnb uuid;
 begin
   insert into public.departments (organization_id, property_id, code, name, sort) values
     (new.organization_id, new.id, 'F&B', 'Food & Beverage', 10),
-    (new.organization_id, new.id, 'ME', 'Mechanical & Electrical', 20),
-    (new.organization_id, new.id, 'IT', 'Information Technology', 30),
-    (new.organization_id, new.id, 'FA', 'Finance & Accounting', 40),
+    (new.organization_id, new.id, 'ME', 'ME', 20),
+    (new.organization_id, new.id, 'IT', 'IT', 30),
+    (new.organization_id, new.id, 'FA', 'FA', 40),
     (new.organization_id, new.id, 'SEC & HR', 'Security & HR', 50),
     (new.organization_id, new.id, 'HK', 'Housekeeping', 60);
   select id into v_fnb from public.departments where property_id = new.id and code = 'F&B';

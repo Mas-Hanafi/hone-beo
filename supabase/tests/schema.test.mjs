@@ -95,8 +95,8 @@ test('owner bootstraps an organisation; each property gets default departments',
   ;[{ id: S.fnb }] = await as(U.ownerA, `select id from public.departments where property_id = $1 and code = 'F&B'`, [S.p1])
   ;[{ id: S.it }] = await as(U.ownerA, `select id from public.departments where property_id = $1 and code = 'IT'`, [S.p1])
   ;[{ id: S.hk }] = await as(U.ownerA, `select id from public.departments where property_id = $1 and code = 'HK'`, [S.p1])
-  const [p] = await as(U.ownerA, `select approving_department_id, currency_code, paper_orientation from public.properties where id = $1`, [S.p1])
-  assert.deepEqual(p, { approving_department_id: S.fnb, currency_code: 'IDR', paper_orientation: 'landscape' })
+  const [p] = await as(U.ownerA, `select approving_department_id, currency_code from public.properties where id = $1`, [S.p1])
+  assert.deepEqual(p, { approving_department_id: S.fnb, currency_code: 'IDR' })
 
   await as(U.ownerA, `insert into public.members (organization_id, property_id, user_id, role, display_name) values
     ($1,$2,$3,'property_admin','Admin TKR'), ($1,$2,$4,'sales','Sales Satu'), ($1,$2,$5,'finance','Finance Satu'),

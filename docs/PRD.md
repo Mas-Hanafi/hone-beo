@@ -14,7 +14,7 @@ It is a portfolio project. All demo data is synthetic: a fictional resort group 
 
 **Goals**
 - A coordinator can turn a confirmed event into a printable Main BEO in under 10 minutes.
-- The Main BEO always prints on exactly one A4 page (landscape by default, portrait optional).
+- The Main BEO always prints on exactly one A4 portrait page.
 - An issued BEO version is never changed. A change creates a new version, and every department it affects must acknowledge it.
 - A department user sees their own jobs and the attachments shared with them, and cannot read the financial summary through the UI or the API.
 - Anyone can clone the repo, deploy to Vercel + Supabase, and sign in to a seeded demo in under 15 minutes.
@@ -51,11 +51,11 @@ A user can hold different roles at different properties. Financial figures live 
 | Area | Requirement |
 |---|---|
 | Auth | Email login (Supabase Auth). The first sign-up creates an organisation and its first property and becomes the org owner. The owner adds members by email and assigns role, property and department |
-| Organisation & property | One organisation, one or more properties. Per property: name, logo, address, phone, email, optional website and legal line (printed in the footer), default paper orientation, BEO number prefix, approving department, currency code (`IDR` in Phase 1) |
+| Organisation & property | One organisation, one or more properties. Per property: name, logo, address, phone, email, optional website and legal line (printed in the footer), BEO number prefix, approving department, currency code (`IDR` in Phase 1) |
 | Departments | Configurable per property: name, short code (e.g. F&B, ME, IT, FA, SEC & HR, HK), print order, active flag. Seeded with the reference set, editable afterwards |
 | Customers | Company, guest contact (PIC), address, phone, email, notes |
 | Events | Customer, name, start and end date, status (tentative, confirmed, cancelled, completed). One event can have several BEOs (for example a gala dinner and a day trip) |
-| BEO builder | Section A Event & Customer (Prepared By, Guest Contact, Event Company, Address, Phone), B Event Details (Day/Date, Package, Venue, Set Up, Time, Guaranteed Pax), C Department Jobs (one instruction block per department, empty departments are left off the print), D Financial Summary (Total, Down Payment, Outstanding computed), E Approval & Signature |
+| BEO builder | Prepared By; event & customer (Guest Contact, Event Company, Address, Phone); event details (Day / Date of Event, Package, Venue, Set Up, Time of Event, Guaranteed Pax); Department Jobs (one instruction block per department, empty departments are left off the print); the financial summary (Total, Down Payment, Outstanding computed) printed in the FA row; signatures. Layout in §7 |
 | Versioning | A BEO has versions. Only the current draft can be edited. **Issue** freezes the version and gives it its number and issue date; **Revise** copies the latest issued version into a new draft. The version list shows who changed what and when. Older versions stay readable and printable, marked "Superseded" |
 | Revision acknowledgement | When version 2+ is issued, each department whose jobs changed (and any department the issuer ticks) must acknowledge it. The BEO page shows who has and has not acknowledged |
 | Approval | On an issued version: Prepared by (Sales or coordinator), Approved by the head of the property's approving department, Approved by General Manager. Each records user, role and time. A new version needs its own approvals |
@@ -87,29 +87,59 @@ See [ERD.md](ERD.md): 14 tables, 5 RPCs, RLS on every table and on storage, cove
 
 ## 7. Main BEO layout
 
+Always **one A4 portrait page**. Template: [main-beo.html](wireframes/main-beo.html) ([PDF](wireframes/main-beo.pdf), [PNG](wireframes/main-beo.png)); italic text marks the placeholders the app fills in.
+
 ```
-                 [ property logo, centred ]
-                  BANQUET EVENT ORDER
-        BEO No. BEO-2026-0012 Rev. 2   Date of Issue 25/11/2026
- A. EVENT & CUSTOMER            B. EVENT DETAILS
- Prepared By   …                Day / Date      …
- Guest Contact …                Package         …
- Event Company …                Venue           …
- Address       …                Set Up          …
- Phone         …                Time            …
-                                Guaranteed Pax  …
- C. DEPARTMENT JOBS
- F&B │ …          ME │ …          IT │ …
- FA  │ …          SEC & HR │ …    HK │ …
- D. FINANCIAL SUMMARY      E. APPROVAL & SIGNATURE
- Total        Rp …          Prepared by   Approved by   Approved by
- Down Payment Rp …          Sales         Dept. Head    General Manager
- Outstanding  Rp …
- ─────────────────────────────────────────────────────────────
-     Property name · address · phone · email
+                      [ property logo, centred ]
+                        BANQUET EVENT ORDER
+             BEO No. : TKR-2026-0012     Date of Issue : DD/MM/YYYY
+ Prepared by : …
+ ┌──────────────────────────────────┬──────────────────────────────────┐
+ │ GUEST CONTACT   : …              │ DAY / DATE OF EVENT : …          │
+ │ EVENT COMPANY   : …              │ PACKAGE             : …          │
+ │ ADDRESS         : …              │ VENUE               : …          │
+ │ PHONE           : …              │ SET UP              : …          │
+ │                                  │ TIME OF EVENT       : …          │
+ │                                  │ GUARANTEED PAX      : …          │
+ ├──────────────────────────────────┴──────────────────────────────────┤
+ │                          DEPARTMENT JOBS                            │
+ │ FOOD & BEVERAGE │ instructions, menu per session (takes spare room) │
+ │ ME              │ …                                                 │
+ │ IT              │ …                                                 │
+ │ FA              │ item  qty × unit price  amount … TOTAL / DOWN     │
+ │                 │ PAYMENT / OUTSTANDING                             │
+ │ SECURITY & HR   │ …                                                 │
+ │ HOUSEKEEPING    │ …                                                 │
+ ├──────────────────────┬──────────────────────┬───────────────────────┤
+ │ Prepared by          │ Approved by          │ Approved by           │
+ │ ____________         │ ____________         │ ____________          │
+ │ name / Sales         │ name / Dept. Head    │ name / General Manager│
+ └──────────────────────┴──────────────────────┴───────────────────────┘
+   property name · address · phone · email        Generated by H'ONE BEO
 ```
 
-Wireframe: [main-beo.html](wireframes/main-beo.html) ([PDF](wireframes/main-beo.pdf)). Field order and column split are provisional until checked against the reference BEOs. If department jobs are too long for one page, the builder warns before issue and suggests moving detail to an attachment; it never spills onto page 2.
+**Taken from the reference BEOs** (five paper BEOs of one resort, Nov 2026; structure only, no content copied):
+
+- "Prepared by" sits on its own line above the information block.
+- Information block: customer fields on the left (Guest Contact, Event Company, Address, Phone), event fields on the right (Day / Date of Event, Package, Venue, Set Up, Time of Event, Guarantee Pax). Labels in capitals.
+- A full-width "DEPARTMENT JOBS" bar, then one row per department: department label in a left column, free-text instructions on the right. F&B is usually the longest (set-up notes plus the menu for each session).
+- There is no separate financial section: the money sits in the **FA** row as line items (item, qty × unit price = amount), then TOTAL, DP and the balance due. Printed as Total / Down Payment / Outstanding.
+- Signature row at the bottom: "Prepared by" (sales) and "Acknowledged by" for each signer, with a blank space for the wet signature above the name and title.
+- Department order varies by BEO; ours comes from each department's print order setting. Departments with nothing to do may print "N/A" or be left off.
+
+**Changed on purpose:**
+
+- Portrait, not landscape (the references are landscape; the user chose portrait). The F&B row absorbs the spare height.
+- The property logo is centred in the header (references put it top right).
+- Payment proofs pasted onto the page in the references become a "Supporting Document" attachment.
+- Footer with the property's name, address, phone and email from settings, plus a small "Generated by H'ONE BEO" lockup bottom right (black, wordmark 20 mm wide, the minimum print size in hone-brand/BRAND.md).
+
+**Open, from the references:**
+
+- The references have 4–6 signers (sales, F&B manager, head chef, accounting, operational manager, GM). Phase 1 has three fixed slots (decision in §11). Making signers a per-property list would change `approval_slot` into a table.
+- FA line items are structured in the references; the schema stores them as free text (`breakdown`). A `beo_version_financial_lines` table would let the app compute the total.
+
+If department jobs are too long for one page, the builder warns before issue and suggests moving detail to an attachment; it never spills onto page 2. A department role printing a BEO sees the FA row without amounts (RLS hides the financials).
 
 ## 8. Stack
 
@@ -119,14 +149,14 @@ Matches the other H One repos (H One FoodBiz).
 |---|---|
 | App | Next.js 16 (App Router, server actions), TypeScript, Tailwind v4 |
 | Data / auth / files | Supabase: Postgres, RLS, Auth, Storage (property logos, attachments) |
-| Print | Browser print with A4 landscape/portrait print CSS |
+| Print | Browser print with A4 portrait print CSS |
 | PDF merge | `pdf-lib` in the browser for Main BEO + attachments |
 | Tests | Node test runner + PGlite for migrations and RLS (no Docker); unit tests for numbering and money |
 | Deploy | Vercel + Supabase, deploy button in README; self-hosted Supabase also works |
 
 ## 9. Acceptance criteria (Phase 1 done)
 
-- [ ] Main BEO with all six reference departments filled prints on exactly one A4 landscape page and one A4 portrait page, nothing clipped, logo centred, footer from settings.
+- [ ] Main BEO with all six reference departments filled prints on exactly one A4 portrait page, nothing clipped, property logo centred, footer from settings, H'ONE BEO lockup in the footer.
 - [ ] Department staff querying `beo_version_financials` through the Supabase API with their own session get 0 rows; Finance and GM get the rows.
 - [ ] A user at Property A gets 0 rows from every table and 0 storage objects for Property B.
 - [ ] Updating or deleting an issued version, its jobs, financials or approvals is refused by the database, even for the org owner.
@@ -140,7 +170,7 @@ Matches the other H One repos (H One FoodBiz).
 
 | # | Deliverable |
 |---|---|
-| M0 | PRD (this) ✅, ERD + SQL migrations with RLS + PGlite tests ✅, [Main BEO print wireframe](wireframes/main-beo.html) ✅ (field order provisional until checked against reference BEOs) |
+| M0 | PRD (this) ✅, ERD + SQL migrations with RLS + PGlite tests ✅, [Main BEO print template](wireframes/main-beo.html) ✅ (A4 portrait, structure from the reference BEOs) |
 | M1 | Auth, organisation/property settings (logo, footer, numbering), departments, members and roles, customers |
 | M2 | Events, BEO builder (sections A–E), draft print with watermark, one-page fit check |
 | M3 | Issue/revise versioning, BEO numbering, approvals, revision acknowledgements, version history |

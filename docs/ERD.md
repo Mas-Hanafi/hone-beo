@@ -32,7 +32,7 @@ erDiagram
 | Group | Table | Notes |
 |---|---|---|
 | Organisation | `organizations` | Top level. Every row elsewhere carries `organization_id` |
-| | `properties` | Hotel, resort or venue. Code = BEO number prefix. Logo path, footer fields (address, phone, email, website, legal line), timezone, paper orientation (landscape default), currency code (`IDR`), approving department |
+| | `properties` | Hotel, resort or venue. Code = BEO number prefix. Logo path, footer fields (address, phone, email, website, legal line), timezone, currency code (`IDR`), approving department |
 | | `departments` | Per property, configurable. A trigger seeds F&B, ME, IT, FA, SEC & HR, HK on every new property and makes F&B the approving department |
 | | `members` | user × organisation × property × role (× department for `dept_head` / `dept_staff`). Owner rows have `property_id = null`. A user can hold several rows |
 | Sales | `customers` | Per property. Company, guest contact, address, phone, email |
