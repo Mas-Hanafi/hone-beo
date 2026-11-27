@@ -175,7 +175,7 @@ Matches the other H One repos (H One FoodBiz).
 | M0 | PRD (this) ✅, ERD + SQL migrations with RLS + PGlite tests ✅, [Main BEO print template](wireframes/main-beo.html) ✅ (A4 portrait, structure from the reference BEOs) |
 | M1 | Auth, organisation/property settings (logo, footer, numbering, signature slots), departments, members and roles, customers. ✅ Live-tested on the hone-beo Supabase project: sign-in, onboarding, property info, logo upload, signature slots RPC, customers. Not yet live: adding members (needs `SUPABASE_SERVICE_ROLE_KEY` on the server) |
 | M2 | Events, BEO builder (all fields in §7), draft print with watermark, one-page fit check. ✅ Live-tested: event → BEO draft pre-filled from event and customer → jobs → FA lines (total computed by the database) → A4 portrait print with fit check |
-| M3 | Issue/revise versioning, BEO numbering, signatures, revision acknowledgements, version history |
+| M3 | Issue/revise versioning, BEO numbering, signatures, revision acknowledgements, version history. ✅ Live-tested with owner, F&B head and GM logins: issue → TKR-2026-0001, slot signing (only the slot holder sees the button; FA hidden from the F&B head), revise → Rev. 2 asks F&B (job changed) and the ticked HK to acknowledge, Rev. 1 prints as SUPERSEDED |
 | M4 | Attachments (storage, categories, order, visibility, replace history), exports incl. merged PDF, demo seed, README with screenshots, deploy button |
 
 ## 11. Decisions (2026-11-26)

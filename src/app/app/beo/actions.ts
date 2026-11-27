@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { dbError, done, fail, id, optionalDate, optionalText, parse, quantity, rupiah } from "@/lib/form";
+import { dbError, done, fail, id, ids, optionalDate, optionalText, parse, quantity, rpcError, rupiah } from "@/lib/form";
 import { getContext, requireProperty, type AppContext } from "@/lib/session";
 
 const back = (beoId: string) => `/app/beo/${beoId}`;
@@ -139,4 +139,46 @@ export async function saveFinancials(formData: FormData) {
     if (error) fail(backFa, dbError(error));
   }
   done(backFa, "saved");
+}
+
+// ── issue, revise, sign, acknowledge: thin wrappers around the database RPCs, which check access ──
+export async function issueBeo(formData: FormData) {
+  const beoId = beoIdOf(formData);
+  const ctx = await getContext();
+  if (!ctx.canEdit) fail(back(beoId), "forbidden");
+  const { versionId } = await draft(ctx, beoId);
+  const notify = ids.safeParse(formData.getAll("notify").map(String));
+  if (!notify.success) fail(back(beoId), "invalid");
+  const { error } = await ctx.supabase.rpc("issue_beo", { p_version: versionId, p_notify: notify.data });
+  if (error) fail(back(beoId), rpcError(error));
+  done(back(beoId), "beoIssued");
+}
+
+export async function reviseBeo(formData: FormData) {
+  const beoId = beoIdOf(formData);
+  const ctx = await getContext();
+  if (!ctx.canEdit) fail(back(beoId), "forbidden");
+  const { error } = await ctx.supabase.rpc("revise_beo", { p_beo: beoId });
+  if (error) fail(back(beoId), rpcError(error));
+  done(back(beoId), "revised");
+}
+
+const versionAndPosition = z.object({ version_id: id, position: z.coerce.number("invalid").int("invalid").min(2, "invalid").max(6, "invalid") });
+
+export async function signBeo(formData: FormData) {
+  const beoId = beoIdOf(formData);
+  const ctx = await getContext();
+  const input = parse(versionAndPosition, formData, `${back(beoId)}#tanda-tangan`);
+  const { error } = await ctx.supabase.rpc("approve_beo", { p_version: input.version_id, p_position: input.position });
+  if (error) fail(`${back(beoId)}#tanda-tangan`, rpcError(error));
+  done(`${back(beoId)}#tanda-tangan`, "signed");
+}
+
+export async function acknowledgeBeo(formData: FormData) {
+  const beoId = beoIdOf(formData);
+  const ctx = await getContext();
+  const input = parse(z.object({ version_id: id, department_id: id }), formData, `${back(beoId)}#konfirmasi`);
+  const { error } = await ctx.supabase.rpc("acknowledge_beo", { p_version: input.version_id, p_department: input.department_id });
+  if (error) fail(`${back(beoId)}#konfirmasi`, rpcError(error));
+  done(`${back(beoId)}#konfirmasi`, "acknowledged");
 }

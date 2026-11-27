@@ -19,7 +19,7 @@
 .sheet p { margin: 0; }
 
 .watermark { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 1;
-  font-size: 110pt; font-weight: 700; color: rgb(0 0 0 / .06); transform: rotate(-30deg); letter-spacing: .1em; }
+  font-size: 72pt; font-weight: 700; color: rgb(0 0 0 / .06); transform: rotate(-30deg); letter-spacing: .1em; }
 
 .sheet header { text-align: center; }
 .prop-logo { display: block; max-width: 60mm; height: 16mm; margin: 0 auto 2mm; object-fit: contain; }

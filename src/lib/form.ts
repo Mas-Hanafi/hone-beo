@@ -38,6 +38,25 @@ export function backTo(formData: FormData, field: string, base: string): string 
   return typeof value === "string" && UUID.test(value) ? `${base}/${value}` : base;
 }
 
+// The BEO RPCs raise readable exceptions; map the known ones to flash messages.
+const RPC_MESSAGES: [string, MessageKey][] = [
+  ["required before issue", "issueMissing"],
+  ["signature slot 1", "slotMissing"],
+  ["only sales or a coordinator", "notIssuer"],
+  ["already issued", "issued"],
+  ["superseded", "superseded"],
+  ["already signed", "alreadySigned"],
+  ["not allowed to sign", "notSigner"],
+  ["only the department head", "notHead"],
+  ["nothing to acknowledge", "nothingToAck"],
+  ["a draft already exists", "draftExists"],
+];
+
+/** Flash message for a failed RPC: the exception text when we know it, else the generic SQL mapping. */
+export function rpcError(error: { code?: string; message?: string }): MessageKey {
+  return RPC_MESSAGES.find(([needle]) => error.message?.includes(needle))?.[1] ?? dbError(error);
+}
+
 export function dbError(error: { code?: string }): MessageKey {
   switch (error.code) {
     case "23505": return "duplicate";

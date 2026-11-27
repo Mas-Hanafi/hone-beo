@@ -6,6 +6,7 @@ import { loadBeo } from "@/lib/beo";
 import { plainAmount, rupiah } from "@/lib/format";
 import { getContext, requireProperty } from "@/lib/session";
 import { saveFinancials, saveInfo, saveJobs } from "../actions";
+import { BeoWorkflow } from "./beo-workflow";
 
 export const metadata = { title: "BEO" };
 
@@ -21,11 +22,11 @@ export default async function BeoPage({ params, searchParams }: PageProps<"/app/
   if (!data) notFound();
   const { beo, version: v, jobs, financials, lines } = data;
 
-  const { data: deptRows } = await ctx.supabase
-    .from("departments")
-    .select("id, name, active")
-    .eq("property_id", property.id)
-    .order("sort");
+  const [{ data: deptRows }, { data: mineRows }] = await Promise.all([
+    ctx.supabase.from("departments").select("id, name, active").eq("property_id", property.id).order("sort"),
+    // The user's own roles at this property, to show only the sign / acknowledge buttons that will work.
+    ctx.supabase.from("members").select("role, department_id").eq("user_id", ctx.userId).eq("property_id", property.id).eq("active", true),
+  ]);
   const jobByDept = new Map(jobs.map((j) => [j.department_id, j.instructions]));
   const departments = (deptRows ?? []).filter((d) => d.active || jobByDept.has(d.id));
 
@@ -48,11 +49,17 @@ export default async function BeoPage({ params, searchParams }: PageProps<"/app/
       <p className="-mt-2 mb-6 flex flex-wrap items-center gap-2 text-sm text-on-surface-variant">
         <StatusChip tone={isDraft ? "secondary" : "primary"}>{isDraft ? "Draft" : "Terbit"}</StatusChip>
         {isDraft
-          ? "Draft bisa diubah dan dicetak dengan tanda DRAFT. Terbitkan, nomor BEO, dan tanda tangan hadir di M3."
-          : "Versi ini sudah terbit dan tidak bisa diubah."}
+          ? "Draft bisa diubah dan dicetak dengan tanda DRAFT."
+          : "Versi ini sudah terbit dan tidak bisa diubah. Perubahan lewat revisi."}
       </p>
 
       <div className="grid gap-6">
+        <BeoWorkflow
+          data={data}
+          mine={mineRows ?? []}
+          canEdit={ctx.canEdit}
+          departments={(deptRows ?? []).filter((d) => d.active)}
+        />
         <Card title="Event dan customer" id="info">
           <form action={saveInfo} className="@container grid gap-4">
             <input type="hidden" name="beo_id" value={beo.id} />

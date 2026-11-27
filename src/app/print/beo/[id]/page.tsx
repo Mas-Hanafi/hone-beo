@@ -11,13 +11,15 @@ export const metadata = { title: "Cetak BEO" };
 const num = (v: string | number) => String(Number(v)).replace(".", ",");
 
 /** The Main BEO: one A4 portrait page, layout from docs/wireframes/main-beo.html. */
-export default async function PrintBeo({ params }: PageProps<"/print/beo/[id]">) {
+export default async function PrintBeo({ params, searchParams }: PageProps<"/print/beo/[id]">) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  const sp = await searchParams;
+  const versionNo = typeof sp.v === "string" && /^\d{1,4}$/.test(sp.v) ? Number(sp.v) : undefined;
   const ctx = await getContext();
-  const data = await loadBeo(ctx, id);
+  const data = await loadBeo(ctx, id, versionNo);
   if (!data) notFound();
-  const { beo, version: v, jobs, financials, lines, signatures, property: p } = data;
+  const { beo, version: v, jobs, financials, lines, signatures, superseded, property: p } = data;
 
   const logoUrl = p.logo_path
     ? (await ctx.supabase.storage.from("property-logos").createSignedUrl(p.logo_path, 600)).data?.signedUrl
@@ -34,7 +36,7 @@ export default async function PrintBeo({ params }: PageProps<"/print/beo/[id]">)
     <main className="print-page">
       <PrintTools />
       <article className="sheet">
-        {isDraft && <div className="watermark" aria-hidden>DRAFT</div>}
+        {(isDraft || superseded) && <div className="watermark" aria-hidden>{isDraft ? "DRAFT" : "SUPERSEDED"}</div>}
         <header>
           {logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- signed URL from private storage
@@ -47,6 +49,7 @@ export default async function PrintBeo({ params }: PageProps<"/print/beo/[id]">)
             <span>BEO No. : <b>{beo.number ?? "—"}</b>{v.version_no > 1 && ` Rev. ${v.version_no}`}</span>
             <span>Date of Issue : <b>{isDraft ? "—" : shortDate(v.issue_date)}</b></span>
             {isDraft && <span className="status">DRAFT</span>}
+            {superseded && <span className="status">SUPERSEDED</span>}
           </p>
         </header>
 
