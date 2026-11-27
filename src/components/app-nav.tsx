@@ -2,22 +2,23 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, ContactRound, House, UsersRound } from "lucide-react";
+import { Building2, CalendarDays, ContactRound, House, UsersRound } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 type Item = { href: string; label: string; icon: LucideIcon };
 
 const HOME: Item = { href: "/app", label: "Beranda", icon: House };
+const EVENTS: Item = { href: "/app/event", label: "Event", icon: CalendarDays };
 const CUSTOMERS: Item = { href: "/app/customer", label: "Customer", icon: ContactRound };
 const PROPERTY: Item = { href: "/app/properti", label: "Properti", icon: Building2 };
 const MEMBERS: Item = { href: "/app/anggota", label: "Anggota", icon: UsersRound };
 
 const isActive = (path: string, href: string) => (href === "/app" ? path === "/app" : path.startsWith(href));
 
-/** M3 navigation rail on wide screens, navigation bar on phones. Events and BEOs join in M2. */
+/** M3 navigation rail on wide screens, navigation bar on phones (five items at most). BEOs open from their event. */
 export function AppNav({ showAdmin }: { showAdmin: boolean }) {
   const path = usePathname();
-  const items = [HOME, CUSTOMERS, ...(showAdmin ? [PROPERTY, MEMBERS] : [])];
+  const items = [HOME, EVENTS, CUSTOMERS, ...(showAdmin ? [PROPERTY, MEMBERS] : [])];
 
   return (
     <>

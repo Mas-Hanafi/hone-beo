@@ -3,7 +3,11 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { MessageKey } from "./messages";
 
-const withParam = (path: string, name: string, value: string) => `${path}${path.includes("?") ? "&" : "?"}${name}=${value}`;
+/** Adds ?name=value before any #fragment, so "/x#fa" becomes "/x?ok=saved#fa". */
+const withParam = (target: string, name: string, value: string) => {
+  const [path, hash] = target.split("#");
+  return `${path}${path.includes("?") ? "&" : "?"}${name}=${value}${hash ? `#${hash}` : ""}`;
+};
 
 export function fail(path: string, key: MessageKey): never {
   redirect(withParam(path, "error", key));
@@ -62,11 +66,16 @@ export const optionalRupiah = z
   .optional()
   .refine((s) => !s || /^\d[\d.]*$/.test(s), "price")
   .transform((s) => (s ? Number(s.replace(/\./g, "")) : null));
-export const percent = z
+/** Quantity like "45" or "2,5" (Indonesian decimal comma). */
+export const quantity = z
   .string()
   .trim()
+  .regex(/^\d+([.,]\d{1,2})?$/, "qty")
   .transform((s) => Number(s.replace(",", ".")))
-  .pipe(z.number("percent").min(0, "percent").max(100, "percent"));
+  .refine((n) => n > 0, "qty");
+/** ISO date from <input type="date">. */
+export const date = z.iso.date("date");
+export const optionalDate = z.union([z.literal(""), z.iso.date("date")]).optional().transform((v) => v || null);
 export const ids = z
   .union([z.uuid("invalid"), z.array(z.uuid("invalid"))])
   .optional()

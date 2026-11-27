@@ -36,7 +36,6 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
           {ctx.canEdit && <Submit className="justify-self-start">Simpan perubahan</Submit>}
         </form>
       </Card>
-      <p className="mt-6 text-sm text-on-surface-variant">Event untuk customer ini muncul di sini setelah modul event hadir (M2).</p>
     </>
   );
 }

@@ -91,6 +91,10 @@ export const getContext = cache(async () => {
     isAdmin: has("owner", "property_admin"),
     /** May create and edit customers, events and BEO drafts. */
     canEdit: has("owner", "property_admin", "sales", "coordinator"),
+    /** May read BEO money (the database hides it from department roles anyway). */
+    canSeeMoney: has("owner", "property_admin", "sales", "coordinator", "finance", "gm"),
+    /** May edit FA line items and down payment on drafts. */
+    canEditMoney: has("owner", "property_admin", "sales", "coordinator", "finance"),
     displayName: mine[0].display_name,
   };
 });

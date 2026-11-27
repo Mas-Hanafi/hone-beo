@@ -99,7 +99,6 @@ export default async function Dashboard({ searchParams }: PageProps<"/app">) {
           ))}
         </ul>
       </Card>
-      <p className="mt-6 text-sm text-on-surface-variant">Event dan BEO builder hadir di milestone berikutnya (M2).</p>
     </>
   );
 }

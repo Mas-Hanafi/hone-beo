@@ -1,0 +1,91 @@
+/* Main BEO print sheet: always A4 portrait, one page. Mirrors docs/wireframes/main-beo.html. */
+@page { size: A4 portrait; margin: 0; }
+
+.print-page { --ink: #111; --ink-2: #333; --line: #444; --soft: #999; --fill: #ededea;
+  background: #ecece8; color: var(--ink); min-height: 100dvh; padding: 16px 16px 48px; }
+
+.print-tools { max-width: 210mm; margin: 0 auto 12px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+  justify-content: space-between; font: 600 14px/1.4 var(--font-sans); }
+.print-tools p { display: flex; gap: 8px; align-items: center; margin: 0; padding: 8px 12px; border-radius: 12px; }
+.print-tools .warn { background: #ffdad6; color: #410002; }
+.print-tools .okay { background: #d6f5ea; color: #002116; }
+.print-tools button { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px;
+  background: #00696d; color: #fff; font-weight: 700; cursor: pointer; }
+
+.sheet { position: relative; width: 210mm; height: 297mm; margin: 0 auto; padding: 12mm 12mm 9mm; background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / .18); display: flex; flex-direction: column; overflow: hidden;
+  font: 9pt/1.35 Arial, "Helvetica Neue", Helvetica, sans-serif; color: var(--ink); }
+.sheet table { width: 100%; border-collapse: collapse; }
+.sheet p { margin: 0; }
+
+.watermark { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 1;
+  font-size: 110pt; font-weight: 700; color: rgb(0 0 0 / .06); transform: rotate(-30deg); letter-spacing: .1em; }
+
+.sheet header { text-align: center; }
+.prop-logo { display: block; max-width: 60mm; height: 16mm; margin: 0 auto 2mm; object-fit: contain; }
+.prop-logo-empty { display: grid; place-items: center; width: 60mm; font-weight: 700; letter-spacing: .06em; }
+.doc-title { font-size: 15pt; font-weight: 700; letter-spacing: .14em; }
+.doc-id { display: flex; justify-content: center; gap: 10mm; margin: 1.5mm 0 3mm !important; }
+.doc-id .status { font-size: 7.5pt; border: 1px solid var(--ink); padding: 0 1.5mm; letter-spacing: .06em; }
+
+.prepared { margin-bottom: 1mm !important; }
+.prepared b { display: inline-block; width: 28mm; }
+
+.info { border: 1px solid var(--line); }
+.info > tbody > tr > td { vertical-align: top; width: 50%; padding: 0; }
+.info > tbody > tr > td + td { border-left: 1px solid var(--line); }
+.kv th { width: 37mm; text-align: left; font-weight: 700; font-size: 8pt; letter-spacing: .02em; }
+.kv th, .kv td { padding: .9mm 2mm; vertical-align: top; }
+.kv td::before { content: ": "; }
+
+.jobs { border: 1px solid var(--line); border-top: 0; flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.jobs h2 { margin: 0; padding: 1mm; text-align: center; font-size: 8.5pt; letter-spacing: .08em; background: var(--fill);
+  border-bottom: 1px solid var(--line); font-family: inherit; }
+.jobs dl { margin: 0; flex: 1; display: flex; flex-direction: column; }
+.job { display: grid; grid-template-columns: 34mm 1fr; border-bottom: 1px solid var(--line); }
+.job:last-child { border-bottom: 0; }
+.job.grow { flex: 1; }
+.job dt { font-weight: 700; font-size: 8pt; padding: 1.2mm 2mm; border-right: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: center; text-align: center; }
+.job dd { margin: 0; padding: 1.2mm 2mm; }
+.job .text { white-space: pre-line; }
+.job .muted { color: var(--ink-2); font-style: italic; }
+.fa-note { margin-bottom: 1mm !important; }
+
+.money td { padding: .5mm 1mm; }
+.money .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.money .x { width: 4mm; text-align: center; }
+.money .qty { width: 12mm; }
+.money .unit { width: 26mm; }
+.money .amt { width: 30mm; }
+.money tr.sum td { font-weight: 700; border-top: 1px solid var(--line); }
+.money tr.sum + tr.sum td { border-top-color: var(--soft); }
+.money .note { font-size: 7.5pt; padding-top: 1mm; }
+
+/* Column count comes from the slot count (inline style); each cell draws its left border, so no
+   per-count rules are needed and the outer left edge comes from the first column. */
+.signs { display: grid; grid-template-rows: auto 17mm auto auto; border: 1px solid var(--line); border-width: 0 1px 1px 0; text-align: center; }
+.signs > span { padding: 0 1.5mm; border-left: 1px solid var(--line); font-size: 8pt; }
+.signs .lbl { font-weight: 700; padding-top: 1.2mm; }
+.signs .name { padding-top: .8mm; font-weight: 700;
+  background: linear-gradient(var(--ink), var(--ink)) top center / calc(100% - 3mm) 1px no-repeat; }
+.signs .role { padding-bottom: 1.5mm; line-height: 1.2; }
+
+.sheet footer { margin-top: 3mm; padding-top: 2mm; border-top: 1.5px solid var(--ink);
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 4mm; font-size: 8pt; }
+.prop-info { grid-column: 2; text-align: center; display: grid; }
+.prop-info b { font-size: 9.5pt; letter-spacing: .04em; }
+.prop-info small { font-size: 7pt; }
+/* H'ONE BEO lockup (hone-brand/BRAND.md): black, wordmark 20 mm wide, product name cap height ~70 %. */
+.made-with { justify-self: end; display: grid; justify-items: end; gap: .8mm; }
+.made-with small { font-size: 6.5pt; color: var(--ink-2); }
+.lockup { display: flex; align-items: flex-end; gap: 1.7mm; color: #000; }
+.lockup .wordmark { width: 20mm; height: auto; display: block; }
+.lockup span { font: 800 5.6mm/0.72 Arial, sans-serif; }
+
+@media print {
+  .print-page { background: none; padding: 0; min-height: 0; }
+  .print-tools { display: none; }
+  .sheet { box-shadow: none; margin: 0; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

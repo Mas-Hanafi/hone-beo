@@ -159,6 +159,23 @@ h3 {
   animation: grow-in 900ms var(--ease-out-expo) 150ms both;
 }
 
+/* Compact input for table cells (FA line items). */
+.cell {
+  width: 100%;
+  min-height: 2.75rem;
+  border-radius: var(--radius-field);
+  border: 1px solid var(--outline);
+  background: var(--surface-lowest);
+  padding: 0 0.75rem;
+}
+.cell:focus {
+  border-color: var(--primary);
+  outline: 2px solid color-mix(in srgb, var(--primary) 30%, transparent);
+}
+.cell:disabled {
+  opacity: 0.6;
+}
+
 .num {
   font-variant-numeric: tabular-nums;
 }
