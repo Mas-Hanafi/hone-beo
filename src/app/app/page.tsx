@@ -3,6 +3,7 @@ import { Building2, ChevronRight, CircleCheck, CircleDashed, ContactRound, Image
 import type { LucideIcon } from "lucide-react";
 import { Card, Notice, PageHeader, flash } from "@/components/ui";
 import { getContext } from "@/lib/session";
+import { ActionInbox } from "./action-inbox";
 
 export const metadata = { title: "Beranda" };
 
@@ -75,30 +76,33 @@ export default async function Dashboard({ searchParams }: PageProps<"/app">) {
     <>
       <PageHeader title={p.name} description={`Kode ${p.code}. Nomor BEO berikutnya memakai awalan ini.`} size="lg" />
       <Notice error={error} ok={ok} />
-      <Card title="Persiapan properti" action={<span className="num text-sm font-bold text-on-surface-variant">{finished}/{visible.length}</span>}>
-        <div className="mb-5 h-2 overflow-hidden rounded-full bg-surface-high">
-          <div className="grow-in h-full rounded-full bg-primary" style={{ width: `${(finished / visible.length) * 100}%` }} />
-        </div>
-        <ul className="grid gap-1">
-          {visible.map((s) => (
-            <li key={s.title}>
-              <Link href={s.href} className="press flex min-h-16 items-center gap-4 rounded-2xl px-3 py-2.5 hover:bg-surface-container">
-                {s.done ? (
-                  <CircleCheck className="size-6 shrink-0 text-primary" aria-label="Selesai" />
-                ) : (
-                  <CircleDashed className="size-6 shrink-0 text-on-surface-variant" aria-label="Belum" />
-                )}
-                <span className="min-w-0 flex-1">
-                  <span className="block font-bold">{s.title}</span>
-                  <span className="block text-sm text-on-surface-variant">{s.detail}</span>
-                </span>
-                <s.icon className="size-5 shrink-0 text-on-surface-variant" aria-hidden />
-                <ChevronRight className="size-5 shrink-0 text-on-surface-variant" aria-hidden />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Card>
+      <div className="grid gap-6">
+        <ActionInbox ctx={ctx} propertyId={p.id} />
+        <Card title="Persiapan properti" action={<span className="num text-sm font-bold text-on-surface-variant">{finished}/{visible.length}</span>}>
+          <div className="mb-5 h-2 overflow-hidden rounded-full bg-surface-high">
+            <div className="grow-in h-full rounded-full bg-primary" style={{ width: `${(finished / visible.length) * 100}%` }} />
+          </div>
+          <ul className="grid gap-1">
+            {visible.map((s) => (
+              <li key={s.title}>
+                <Link href={s.href} className="press flex min-h-16 items-center gap-4 rounded-2xl px-3 py-2.5 hover:bg-surface-container">
+                  {s.done ? (
+                    <CircleCheck className="size-6 shrink-0 text-primary" aria-label="Selesai" />
+                  ) : (
+                    <CircleDashed className="size-6 shrink-0 text-on-surface-variant" aria-label="Belum" />
+                  )}
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-bold">{s.title}</span>
+                    <span className="block text-sm text-on-surface-variant">{s.detail}</span>
+                  </span>
+                  <s.icon className="size-5 shrink-0 text-on-surface-variant" aria-hidden />
+                  <ChevronRight className="size-5 shrink-0 text-on-surface-variant" aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </div>
     </>
   );
 }
