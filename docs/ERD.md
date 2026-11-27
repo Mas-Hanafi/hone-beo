@@ -86,7 +86,7 @@ Policies only stop clients. Triggers stop everyone, including the owner and the 
 
 Attachment visibility: `property` = everyone at the property; `departments` = commercial roles + members of the listed departments; `commercial` = owner, property admin, sales, coordinator, finance, GM.
 
-Storage: buckets `property-logos` and `beo-attachments` (both private). Object paths start with the property id. A logo is readable by anyone at the property and written by owner/admin. An attachment file is readable only if its `beo_attachments` row is readable (same policy), uploadable by BEO editors, and never updated or deleted by clients.
+Storage: buckets `property-logos` (800 KB, PNG/JPG/WebP) and `beo-attachments` (10 MB; PDF, images, Excel, Word, CSV), both private, limits enforced by Storage itself. Object paths start with the property id. A logo is readable by anyone at the property and written by owner/admin. An attachment file is readable only if its `beo_attachments` row is readable (same policy), uploadable by BEO editors, and never updated or deleted by clients.
 
 Helpers `has_org_role`, `has_property_role`, `in_departments` are `security definer` so policies don't recurse into `members` RLS.
 

@@ -6,6 +6,7 @@ import { loadBeo } from "@/lib/beo";
 import { plainAmount, rupiah } from "@/lib/format";
 import { getContext, requireProperty } from "@/lib/session";
 import { saveFinancials, saveInfo, saveJobs } from "../actions";
+import { Attachments } from "./attachments";
 import { BeoWorkflow } from "./beo-workflow";
 
 export const metadata = { title: "BEO" };
@@ -175,6 +176,12 @@ export default async function BeoPage({ params, searchParams }: PageProps<"/app/
             </form>
           </Card>
         )}
+        <Attachments
+          ctx={ctx}
+          beoId={beo.id}
+          propertyId={property.id}
+          departments={(deptRows ?? []).filter((d) => d.active).map((d) => ({ id: d.id, name: d.name }))}
+        />
         {!ctx.canSeeMoney && (
           <p className="text-sm text-on-surface-variant">Rincian biaya (FA) hanya terlihat oleh Sales, Finance, admin, dan GM.</p>
         )}

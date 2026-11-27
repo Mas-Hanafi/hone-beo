@@ -62,7 +62,7 @@ A user can hold different roles at different properties. Financial figures live 
 | Signatures | Issuing copies the property's signature slots onto the version and signs slot 1 with the issuer. Each other slot is signed in the app by a member holding that slot's role and department; each records who and when. A new version needs its own signatures; changing the slots later never alters an issued version |
 | Attachments | Uploaded files only: the app stores them, orders them, controls who sees them and appends them to exports, but never creates or edits their content. Optional, any number. Upload PDF, image, XLSX, DOCX and other common files (size limit set per install). Category (Rundown, Rooming List, Guest List, Menu Detail, Venue Layout, Technical Request, Transportation, Special Request, Vendor Document, Supporting Document, Other), editable name, manual order, visibility (everyone at the property, or selected departments; financial documents can be limited to Sales/Finance/GM). Linked to the BEO version it was added in. Replacing a file keeps the old one in history |
 | Main BEO print | One page. Header: the **property's** logo centred, then "BANQUET EVENT ORDER", BEO No., Date of Issue. Body: Prepared by line, information block, Department Jobs (incl. the FA row), signature row (§7). Footer: property name, address, phone, email from settings. Browser print to PDF. Draft prints carry a "DRAFT" watermark; superseded versions say so |
-| Export | (1) Main BEO only; (2) Main BEO + selected PDF/image attachments merged into one PDF, in attachment order; (3) download attachments separately in their original format |
+| Export | (1) Main BEO only; (2) Main BEO + selected PDF/image attachments as one print job (browser "Save as PDF" gives one file), in attachment order; (3) download attachments separately in their original format |
 | Demo | Seed script: fictional organisation, 2 properties, members for every role, 3 events (a one-page lunch without attachments, a multi-day corporate event with two uploaded attachments (synthetic PDF and image), one revised twice) |
 
 ### P1 — Phase 2
@@ -150,7 +150,7 @@ Matches the other H One repos (H One FoodBiz).
 | App | Next.js 16 (App Router, server actions), TypeScript, Tailwind v4 |
 | Data / auth / files | Supabase: Postgres, RLS, Auth, Storage (property logos, attachments) |
 | Print | Browser print with A4 portrait print CSS |
-| PDF merge | `pdf-lib` in the browser for Main BEO + attachments |
+| Attachments in the export | `pdfjs-dist` renders PDF attachments to page images in the browser, so the Main BEO and its attachments print as one document. Chosen over `pdf-lib` merging, which needs the Main BEO as a PDF file first (headless Chrome on the server) |
 | Tests | Node test runner + PGlite for migrations and RLS (no Docker); unit tests for numbering and money |
 | Deploy | Vercel + Supabase, deploy button in README; self-hosted Supabase also works |
 
@@ -165,7 +165,7 @@ Matches the other H One repos (H One FoodBiz).
 - [ ] Revise → change F&B jobs → issue: F&B (and only the departments whose jobs changed, plus any ticked) are asked to acknowledge; the BEO shows the pending list until they do.
 - [ ] Two BEOs issued at the same moment at the same property get consecutive numbers, no duplicates, no gaps.
 - [ ] Replacing an attachment keeps the old file downloadable from history; an attachment limited to Finance is invisible to Kitchen staff, including the storage URL.
-- [ ] Export "Main BEO + attachments" produces one PDF: Main BEO first, then the selected PDF/image attachments in order.
+- [x] Export "Main BEO + attachments" produces one print document: Main BEO first, then the selected PDF/image attachments in order. (Live: BEO + 1-page rundown PDF + layout PNG = 3 A4 pages.)
 - [ ] Fresh clone → deploy → seeded demo login in ≤ 15 minutes following the README.
 
 ## 10. Milestones
@@ -176,7 +176,7 @@ Matches the other H One repos (H One FoodBiz).
 | M1 | Auth, organisation/property settings (logo, footer, numbering, signature slots), departments, members and roles, customers. ✅ Live-tested on the hone-beo Supabase project: sign-in, onboarding, property info, logo upload, signature slots RPC, customers. Not yet live: adding members (needs `SUPABASE_SERVICE_ROLE_KEY` on the server) |
 | M2 | Events, BEO builder (all fields in §7), draft print with watermark, one-page fit check. ✅ Live-tested: event → BEO draft pre-filled from event and customer → jobs → FA lines (total computed by the database) → A4 portrait print with fit check |
 | M3 | Issue/revise versioning, BEO numbering, signatures, revision acknowledgements, version history. ✅ Live-tested with owner, F&B head and GM logins: issue → TKR-2026-0001, slot signing (only the slot holder sees the button; FA hidden from the F&B head), revise → Rev. 2 asks F&B (job changed) and the ticked HK to acknowledge, Rev. 1 prints as SUPERSEDED |
-| M4 | Attachments (storage, categories, order, visibility, replace history), exports incl. merged PDF, demo seed, README with screenshots, deploy button |
+| M4 | Attachments (storage, categories, order, visibility, replace history), exports incl. merged PDF, demo seed, README with screenshots, deploy button. ✅ Live-tested: upload PDF/PNG/CSV straight to private storage (10 MB, type list enforced by the bucket), reorder, per-department visibility, replace with history, hide, download via short-lived signed URL, BEO + attachments print; `supabase/seed.sql` run on the demo project |
 
 ## 11. Decisions (2026-11-26)
 

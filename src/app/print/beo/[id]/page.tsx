@@ -3,6 +3,8 @@ import { Wordmark } from "@/components/brand";
 import { loadBeo } from "@/lib/beo";
 import { eventDates, plainAmount, shortDate } from "@/lib/format";
 import { getContext } from "@/lib/session";
+import { isPrintable } from "@/lib/attachments";
+import { AttachmentPages, type PrintableAttachment } from "./attachment-pages";
 import { PrintTools } from "./print-tools";
 import "./print.css";
 
@@ -25,6 +27,27 @@ export default async function PrintBeo({ params, searchParams }: PageProps<"/pri
     ? (await ctx.supabase.storage.from("property-logos").createSignedUrl(p.logo_path, 600)).data?.signedUrl
     : null;
   const isDraft = v.status === "draft";
+
+  // Export "Main BEO + attachments": current PDF/image attachments this user may see, in their order.
+  let attachments: PrintableAttachment[] = [];
+  if (sp.lampiran === "1") {
+    const { data: rows } = await ctx.supabase
+      .from("beo_attachments")
+      .select("id, name, mime_type, storage_path, replaces_id")
+      .eq("beo_id", beo.id)
+      .is("removed_at", null)
+      .order("sort")
+      .order("created_at");
+    const all = rows ?? [];
+    const replaced = new Set(all.map((r) => r.replaces_id).filter(Boolean));
+    const current = all.filter((r) => !replaced.has(r.id) && isPrintable(r.mime_type));
+    const { data: signed } = current.length
+      ? await ctx.supabase.storage.from("beo-attachments").createSignedUrls(current.map((r) => r.storage_path), 600)
+      : { data: [] };
+    attachments = current
+      .map((r, i) => ({ id: r.id as string, name: r.name as string, mime: r.mime_type as string, url: signed?.[i]?.signedUrl ?? "" }))
+      .filter((a) => a.url);
+  }
   const faJob = jobs.find((j) => j.department_code === "FA"); // the seeded finance department
   const otherJobs = jobs.filter((j) => j !== faJob);
   // The FA row always prints when there is money to show, even without FA instructions.
@@ -147,6 +170,7 @@ export default async function PrintBeo({ params, searchParams }: PageProps<"/pri
           </div>
         </footer>
       </article>
+      {attachments.length > 0 && <AttachmentPages attachments={attachments} />}
     </main>
   );
 }
