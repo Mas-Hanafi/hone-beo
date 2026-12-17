@@ -58,8 +58,9 @@ begin
   select id into v_p1 from public.properties where organization_id = v_org and code = 'LBR';
   update public.properties set address = 'Jl. Pantai Contoh No. 7, Kabupaten Contoh', phone = '0800-1111-0000',
     email = 'events@lagunabiru.test', website = 'lagunabiru.test' where id = v_p1;
-  insert into public.properties (organization_id, code, name, address, phone, email)
-  values (v_org, 'BKH', 'Bukit Kabut Hotel', 'Jl. Bukit Contoh No. 3, Kota Contoh', '0800-2222-0000', 'sales@bukitkabut.test')
+  insert into public.properties (organization_id, code, name, address, phone, email, created_at)
+  -- now() is fixed inside one transaction; +1s keeps Laguna Biru the oldest, so it is the default property.
+  values (v_org, 'BKH', 'Bukit Kabut Hotel', 'Jl. Bukit Contoh No. 3, Kota Contoh', '0800-2222-0000', 'sales@bukitkabut.test', now() + interval '1 second')
   returning id into v_p2;
 
   insert into public.members (organization_id, property_id, department_id, user_id, role, display_name, email) values

@@ -66,10 +66,11 @@ export const getContext = cache(async () => {
 
   const [{ data: org }, { data: props }] = await Promise.all([
     supabase.from("organizations").select("name").eq("id", organizationId).single(),
-    supabase.from("properties").select("id, code, name").eq("organization_id", organizationId).order("name"),
+    supabase.from("properties").select("id, code, name").eq("organization_id", organizationId).order("created_at"),
   ]);
   const properties = (props ?? []) as PropertyRow[];
   const wanted = (await cookies()).get(PROPERTY_COOKIE)?.value;
+  // Oldest property is the default: it is the one the organisation signed up with, not whichever name sorts first.
   const property = properties.find((p) => p.id === wanted) ?? properties[0] ?? null;
 
   const isOwner = mine.some((r) => r.role === "owner");
