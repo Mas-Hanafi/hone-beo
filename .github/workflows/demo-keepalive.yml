@@ -1,0 +1,31 @@
+name: Demo keepalive
+
+# Supabase pauses free projects after about 7 days without activity. This sends one tiny read
+# every 3 days so the public demo keeps working. It only matters for the hosted demo.
+# Needs two repository secrets: SUPABASE_URL and SUPABASE_ANON_KEY (the same public values the web app uses).
+
+on:
+  schedule:
+    - cron: "17 3 */3 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Query the demo database
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "Set the SUPABASE_URL and SUPABASE_ANON_KEY repository secrets." >&2
+            exit 1
+          fi
+          curl --fail --silent --show-error --max-time 30 --retry 3 --retry-delay 10 \
+            --output /dev/null --write-out "status=%{http_code}\n" \
+            "$SUPABASE_URL/rest/v1/properties?select=id&limit=1" \
+            -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $SUPABASE_ANON_KEY"
